@@ -428,7 +428,7 @@
         <span>{% if edit_book %}Update fields, then click Save{% else %}Fill the form, then click Add{% endif %}</span>
       </div>
       <div class="form-body">
-        <form method="post" action="{% if edit_book %}{% url 'book_update' edit_book.id %}{% else %}{% url 'book_create' %}{% endif %}">
+        <form method="post" action="{% if edit_book %}{% url 'book_edit' edit_book.id %}{% else %}{% url 'book_create' %}{% endif %}">
           {% csrf_token %}
           <div class="form-grid">
             <div class="field">
@@ -476,7 +476,7 @@
           <div class="actions">
             {% if edit_book %}
             <button type="submit" class="btn btn-primary">Save changes</button>
-            <a href="{% url 'manage_books' %}" class="btn btn-secondary">Cancel</a>
+            <a href="{% url 'book_create' %}" class="btn btn-secondary">Cancel</a>
             {% else %}
             <button type="submit" class="btn btn-primary">Add book</button>
             <button type="reset" class="btn btn-secondary">Clear</button>
