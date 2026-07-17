@@ -136,6 +136,67 @@
       color: var(--accent);
     }
 
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar input {
+      flex: 1;
+      min-width: 200px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+
+    .search-bar input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-bar button,
+    .search-bar .clear-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .search-bar button {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .search-bar button:hover {
+      background: var(--accent-deep);
+    }
+
+    .search-bar .clear-link {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .search-bar .clear-link:hover {
+      background: #f8fafc;
+    }
+
     .panel {
       background: var(--surface);
       border-radius: var(--radius);
@@ -247,10 +308,24 @@
         <p>Browse titles available in the library collection.</p>
       </div>
       <div class="count-chip">
-        <span>Total books</span>
+        <span>{% if search %}Matches{% else %}Total books{% endif %}</span>
         <strong>{{ tb|length }}</strong>
       </div>
     </div>
+
+    <form class="search-bar" method="get" action="{% url 'book_search' %}">
+      <input
+        type="search"
+        name="search"
+        value="{{ search }}"
+        placeholder="Search by title, author, ISBN..."
+        aria-label="Search books"
+      />
+      <button type="submit">Search</button>
+      {% if search %}
+      <a class="clear-link" href="{% url 'book_catalog' %}">Clear</a>
+      {% endif %}
+    </form>
 
     <section class="panel">
       {% if tb %}
@@ -289,8 +364,13 @@
       </div>
       {% else %}
       <div class="empty">
+        {% if search %}
+        <h3>No matches</h3>
+        <p>No books found for “{{ search }}”. Try a different search.</p>
+        {% else %}
         <h3>No books yet</h3>
         <p>The catalog is empty. Add books to see them here.</p>
+        {% endif %}
       </div>
       {% endif %}
     </section>
