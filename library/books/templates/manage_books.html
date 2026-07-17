@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manage Books | Library</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --ink: #1a202c;
+      --muted: #718096;
+      --line: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-deep: #3730a3;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #059669;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 28px;
+      background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
+      color: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .topnav-link {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: background 0.15s ease;
+    }
+
+    .topnav-link:hover {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .header h2 {
+      margin: 0 0 4px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .count-chip {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 140px;
+    }
+
+    .count-chip span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .count-chip strong {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      color: var(--accent);
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #fafbfc;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .panel-head span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .form-body {
+      padding: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-deep);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .messages {
+      list-style: none;
+      margin: 0 0 18px;
+      padding: 0;
+    }
+
+    .messages li {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      background: #ecfdf5;
+      color: var(--success);
+      border: 1px solid #a7f3d0;
+    }
+
+    .messages li.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 13.5px;
+      border-top: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 650;
+      background: #fafbfc;
+      border-top: 0;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.editing {
+      background: var(--accent-soft);
+    }
+
+    td strong {
+      font-weight: 650;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+    }
+
+    .qty {
+      font-weight: 650;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .empty h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .empty p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .topnav { padding: 14px 16px; }
+      .page { padding: 24px 16px 40px; }
+      .header h2 { font-size: 24px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand">
+      <div class="brand-mark">UCP</div>
+      <div>
+        <h1>Library Portal</h1>
+        <p>Manage books</p>
+      </div>
+    </div>
+    <a class="topnav-link" href="{% url back_url|default:'admin_dashboard' %}">← Back</a>
+  </header>
+
+  <main class="page">
+    <div class="header">
+      <div>
+        <h2>Manage books</h2>
+        <p>Add, edit, save, or delete books in the library collection.</p>
+      </div>
+      <div class="count-chip">
+        <span>Total books</span>
+        <strong>{{ tb|length }}</strong>
+      </div>
+    </div>
+
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li class="{% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Add / Edit form -->
+    <section class="panel">
+      <div class="panel-head">
+        <h3>{% if edit_book %}Edit book{% else %}Add new book{% endif %}</h3>
+        <span>{% if edit_book %}Update fields, then click Save{% else %}Fill the form, then click Add{% endif %}</span>
+      </div>
+      <div class="form-body">
+        <form method="post" action="{% if edit_book %}{% url 'book_update' edit_book.id %}{% else %}{% url 'book_create' %}{% endif %}">
+          {% csrf_token %}
+          <div class="form-grid">
+            <div class="field">
+              <label for="title">Title</label>
+              <input id="title" name="title" type="text" maxlength="200" required
+                     value="{{ edit_book.title|default:'' }}" placeholder="Book title" />
+            </div>
+            <div class="field">
+              <label for="author">Author</label>
+              <input id="author" name="author" type="text" maxlength="200" required
+                     value="{{ edit_book.author|default:'' }}" placeholder="Author name" />
+            </div>
+            <div class="field">
+              <label for="publisher">Publisher</label>
+              <input id="publisher" name="publisher" type="text" maxlength="200" required
+                     value="{{ edit_book.publisher|default:'' }}" placeholder="Publisher" />
+            </div>
+            <div class="field">
+              <label for="Edition">Edition</label>
+              <input id="Edition" name="Edition" type="text" maxlength="200" required
+                     value="{{ edit_book.Edition|default:'' }}" placeholder="e.g. 3rd Edition" />
+            </div>
+            <div class="field">
+              <label for="Language">Language</label>
+              <input id="Language" name="Language" type="text" maxlength="200" required
+                     value="{{ edit_book.Language|default:'' }}" placeholder="e.g. English" />
+            </div>
+            <div class="field">
+              <label for="Category">Category</label>
+              <input id="Category" name="Category" type="text" maxlength="200" required
+                     value="{{ edit_book.Category|default:'' }}" placeholder="e.g. Science" />
+            </div>
+            <div class="field">
+              <label for="isbn">ISBN</label>
+              <input id="isbn" name="isbn" type="text" maxlength="20" required
+                     value="{{ edit_book.isbn|default:'' }}" placeholder="ISBN number" />
+            </div>
+            <div class="field">
+              <label for="quantity">Quantity</label>
+              <input id="quantity" name="quantity" type="number" min="0" required
+                     value="{{ edit_book.quantity|default:0 }}" />
+            </div>
+          </div>
+
+          <div class="actions">
+            {% if edit_book %}
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a href="{% url 'manage_books' %}" class="btn btn-secondary">Cancel</a>
+            {% else %}
+            <button type="submit" class="btn btn-primary">Add book</button>
+            <button type="reset" class="btn btn-secondary">Clear</button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Books list with Edit / Delete -->
+    <section class="panel">
+      <div class="panel-head">
+        <h3>All books</h3>
+        <span>Use Edit or Delete on any row</span>
+      </div>
+
+      {% if tb %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Publisher</th>
+              <th>Edition</th>
+              <th>Language</th>
+              <th>Category</th>
+              <th>ISBN</th>
+              <th>Qty</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for book in tb %}
+            <tr class="{% if edit_book and edit_book.id == book.id %}editing{% endif %}">
+              <td>
+                <strong>{{ book.title }}</strong>
+                <div class="meta">{{ book.publisher }}</div>
+              </td>
+              <td>{{ book.author }}</td>
+              <td>{{ book.publisher }}</td>
+              <td>{{ book.Edition }}</td>
+              <td>{{ book.Language }}</td>
+              <td><span class="badge">{{ book.Category }}</span></td>
+              <td class="meta">{{ book.isbn }}</td>
+              <td class="qty">{{ book.quantity }}</td>
+              <td>
+                <div class="row-actions">
+                  <a href="{% url 'book_edit' book.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                  <form method="post" action="{% url 'book_delete' book.id %}"
+                        onsubmit="return confirm('Delete this book?');"
+                        style="display:inline;margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty">
+        <h3>No books yet</h3>
+        <p>Use the form above to add your first book.</p>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
