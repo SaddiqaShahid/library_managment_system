@@ -3,6 +3,11 @@ from .models import user
 from django.contrib import messages
 
 
+def home(request):
+    return render(request, "homepage.html")
+
+
+
 def signup(request):
     if request.method == "GET":
         return render(request, "signup.html")

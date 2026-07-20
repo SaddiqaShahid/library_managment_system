@@ -19,13 +19,23 @@ def book_catalog(request):
 
 
 def book_search(request):
-    search = request.GET.get("search", "")
+    search = request.GET.get("search", "").strip()
+    availability=request.GET.get("availability","")
 
-    books = book.objects.all()
+    books=book.objects.all()
 
     if search:
-        books = book.objects.filter( Q(title__icontains=search) | Q(author__icontains=search) | Q(isbn__icontains=search)
-        | Q(Language__icontains=search) | Q(Category__icontains=search) |Q(publisher__icontains=search) )
+        books = books.filter( Q(title__icontains=search) | Q(author__icontains=search) | Q(isbn__icontains=search)
+        | Q(Language__icontains=search) | Q(Category__icontains=search) |Q(publisher__icontains=search))
+
+
+
+    if availability== "available":
+        books=books.filter(availability=True)
+    elif availability== "unavailable":
+        books=books.filter(availability=False)
+
+
 
     role = request.session.get("role")
 
@@ -36,7 +46,7 @@ def book_search(request):
     else:
         back_url = "student_dashboard"
 
-    return render(request,"book_catalog.html",{"tb": books, "search": search, "back_url": back_url})
+    return render(request,"book_catalog.html",{"tb": books,"availability":availability, "search": search, "back_url": back_url})
 
 
 
@@ -53,7 +63,6 @@ def book_create(request):
             Category=(request.POST.get("Category") or "").strip()
             isbn=request.POST.get("isbn") or ""
 
-
             book.objects.create(
                 title=title,
                 author=author,
@@ -62,9 +71,11 @@ def book_create(request):
                 Edition=Edition,
                 Language=Language,
                 Category=Category,
-                isbn=isbn,   )
+                isbn=isbn,
+                availability=False,
+                 )
 
-            messages.success(request,"Book added to library!")
+            messages.success(request, f' Book ({tb.title}) added to library!')
             return redirect("book_create")
 
         
@@ -89,11 +100,10 @@ def book_edit(request, book_id):
         edit_book.Edition = request.POST.get("Edition") 
         edit_book.Language = request.POST.get("Language") 
         edit_book.Category =request.POST.get("Category")
-        edit_book.isbn = request.POST.get("isbn") 
+        edit_book.isbn = request.POST.get("isbn")
 
         edit_book.save()
-
-        messages.success(request, "Book edited and saved in library!")
+        messages.success(request, f' Book ({edit_book.title}) edited and saved in library!')
         return redirect("book_create")
 
     tb = book.objects.all()
@@ -110,8 +120,21 @@ def book_delete(request,book_id):
     
     if request.method == "POST":
        selected_book.delete()
-       messages.success(request,"Book deleted from library!")
+       messages.success(request,f'Book ({selected_book.title}) deleted from library!')
        return redirect("book_create")
+
+       
+
+
+def book_availability(request, book_id):
+    selected_book = book.objects.get(id=book_id)
+
+    if request.method == "POST":
+        selected_book.availability = not selected_book.availability
+        selected_book.save()
+        status = "available" if selected_book.availability else "not available"
+        messages.success(request, f' Book ({selected_book.title})  marked as {status}.')
+        return redirect("book_create")
 
 
 

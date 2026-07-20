@@ -162,6 +162,24 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
+    .search-bar select {
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .search-bar select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
     .search-bar button,
     .search-bar .clear-link {
       display: inline-flex;
@@ -260,6 +278,16 @@
       color: var(--accent-deep);
     }
 
+    .badge-available {
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .badge-unavailable {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
     .qty {
       font-weight: 650;
       color: var(--ink);
@@ -308,7 +336,7 @@
         <p>Browse titles available in the library collection.</p>
       </div>
       <div class="count-chip">
-        <span>{% if search %}Matches{% else %}Total books{% endif %}</span>
+        <span>{% if search or availability %}Matches{% else %}Total books{% endif %}</span>
         <strong>{{ tb|length }}</strong>
       </div>
     </div>
@@ -317,12 +345,17 @@
       <input
         type="search"
         name="search"
-        value="{{ search }}"
+        value="{{ search|default:'' }}"
         placeholder="Search by title, author, ISBN..."
         aria-label="Search books"
       />
+      <select name="availability" aria-label="Filter by availability">
+        <option value="" {% if not availability %}selected{% endif %}>All availability</option>
+        <option value="available" {% if availability == "available" %}selected{% endif %}>Available</option>
+        <option value="unavailable" {% if availability == "unavailable" %}selected{% endif %}>Unavailable</option>
+      </select>
       <button type="submit">Search</button>
-      {% if search %}
+      {% if search or availability %}
       <a class="clear-link" href="{% url 'book_catalog' %}">Clear</a>
       {% endif %}
     </form>
@@ -339,6 +372,7 @@
               <th>Edition</th>
               <th>Language</th>
               <th>Category</th>
+              <th>Availability</th>
               <th>ISBN</th>
               <th>Qty</th>
             </tr>
@@ -355,6 +389,13 @@
               <td>{{ book.Edition }}</td>
               <td>{{ book.Language }}</td>
               <td><span class="badge">{{ book.Category }}</span></td>
+              <td>
+                {% if book.availability %}
+                <span class="badge badge-available">Available</span>
+                {% else %}
+                <span class="badge badge-unavailable">Unavailable</span>
+                {% endif %}
+              </td>
               <td class="meta">{{ book.isbn }}</td>
               <td class="qty">{{ book.quantity }}</td>
             </tr>
@@ -364,9 +405,9 @@
       </div>
       {% else %}
       <div class="empty">
-        {% if search %}
+        {% if search or availability %}
         <h3>No matches</h3>
-        <p>No books found for “{{ search }}”. Try a different search.</p>
+        <p>No books found{% if search %} for “{{ search }}”{% endif %}{% if availability %} with the selected availability{% endif %}.</p>
         {% else %}
         <h3>No books yet</h3>
         <p>The catalog is empty. Add books to see them here.</p>
