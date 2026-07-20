@@ -3,6 +3,11 @@ from .models import user
 from django.contrib import messages
 
 
+def home(request):
+    return render(request, "homepage.html")
+
+
+
 def signup(request):
     if request.method == "GET":
         return render(request, "signup.html")
@@ -22,7 +27,7 @@ def signup(request):
 
 
 
-        # one email can make only one account
+        # one email can make one account
         if user.objects.filter(email=email).exists():
             messages.error(request, "email already exists.")
             return redirect("signup")
@@ -54,7 +59,7 @@ def login(request):
 
     elif request.method == "POST":
         email = (request.POST.get("email") or "").strip().lower()
-        password = request.POST.get("password") or ""
+        password = request.POST.get("password")
 
         # check user exists
         account = user.objects.filter(email__iexact=email).first()
@@ -63,9 +68,11 @@ def login(request):
             messages.error(request, "Invalid email")
             return redirect("login")
 
+            
         if account.password != password:
             messages.error(request, "Invalid password!")
             return redirect("login")
+            
 
         # role redirect by email type
         if email.endswith("@student.ucp.edu.pk"):
