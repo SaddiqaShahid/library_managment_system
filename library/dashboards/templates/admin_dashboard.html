@@ -103,11 +103,34 @@
     .main { padding: 28px 32px 40px; }
 
     .topbar h2 {
-      margin: 0;
+      margin: 0 0 4px;
       font-size: 26px;
       font-weight: 700;
       letter-spacing: -0.6px;
     }
+
+    .topbar p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .panel {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+      border: 1px solid rgba(226,232,240,0.8);
+      overflow: hidden;
+      margin-top: 24px;
+    }
+
+    .panel-head { padding: 18px 20px 12px; }
+    .panel-head h3 { margin: 0; font-size: 16px; font-weight: 650; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      text-align: left;
+      padding: 14px 20px;
+      font-size: 13.5px;
+      border-top: 1px solid #e2e8f0;
+    }
+    td .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
 
     @media (max-width: 800px) {
       .layout { grid-template-columns: 1fr; }
@@ -129,6 +152,9 @@
 
       <nav class="nav">
         <a href="{% url 'book_catalog' %}">Book catalog</a>
+        <a href="{% url 'book_create' %}">Manage books</a>
+        <a href="{% url 'incoming_requests' %}">Approve &amp; issue books</a>
+        <a href="{% url 'incoming_requests' %}#books-out">Issued books / return</a>
       </nav>
 
       <div class="user-chip">
@@ -143,6 +169,35 @@
     <main class="main">
       <div class="topbar">
         <h2>Admin dashboard</h2>
+        <p>Approve &amp; issue books, then mark them returned when due.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Quick actions</h3>
+        </div>
+        <table>
+          <tbody>
+            <tr>
+              <td>
+                <strong>Approve &amp; issue books</strong>
+                <div class="meta">Review pending requests — approve issues the book automatically</div>
+              </td>
+              <td style="text-align:right;">
+                <a href="{% url 'incoming_requests' %}" style="color:var(--accent);font-weight:600;text-decoration:none;">Open →</a>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>Issued books / return</strong>
+                <div class="meta">See books currently out and mark them returned</div>
+              </td>
+              <td style="text-align:right;">
+                <a href="{% url 'incoming_requests' %}#books-out" style="color:var(--accent);font-weight:600;text-decoration:none;">Open →</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </main>
   </div>

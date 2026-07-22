@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Incoming Book Requests | Library</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --ink: #1a202c;
+      --muted: #718096;
+      --line: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-deep: #3730a3;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 28px;
+      background: linear-gradient(180deg, #111827 0%, #312e81 160%);
+      color: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .topnav-link {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: background 0.15s ease;
+    }
+
+    .topnav-link:hover {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .header h2 {
+      margin: 0 0 4px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .count-chip {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 140px;
+    }
+
+    .count-chip span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .count-chip strong {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      color: var(--accent);
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .message.success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #a7f3d0;
+    }
+
+    .message.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .message.info,
+    .message.warning {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #fde68a;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 13.5px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 650;
+      background: #fafbfc;
+      border-top: 0;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    td strong {
+      font-weight: 650;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+    }
+
+    .badge-pending {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge-approved {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-declined {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .role-badge {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .action-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 220px;
+    }
+
+    .action-box textarea {
+      width: 100%;
+      min-height: 68px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+    }
+
+    .action-box textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-approve {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-approve:hover {
+      background: #047857;
+    }
+
+    .btn-decline {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-decline:hover {
+      background: #b91c1c;
+    }
+
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .empty h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .empty p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .history-details {
+      margin-top: 10px;
+    }
+
+    .history-details > summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-deep);
+      background: var(--accent-soft);
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 5px 10px;
+      user-select: none;
+    }
+
+    .history-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .history-details > summary::after {
+      content: "▼";
+      font-size: 9px;
+      opacity: 0.7;
+    }
+
+    .history-details[open] > summary::after {
+      content: "▲";
+    }
+
+    .history-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      min-width: 260px;
+      max-width: 360px;
+    }
+
+    .history-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .history-stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .history-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .history-stat strong {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .history-stat.fine strong {
+      color: var(--danger);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .history-item strong {
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+
+    .history-item .meta {
+      line-height: 1.4;
+    }
+
+    .history-empty {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .btn-return {
+      background: var(--accent);
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .btn-return:hover {
+      background: var(--accent-deep);
+    }
+
+    .fine-so-far-cell {
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .fine-so-far-cell.has-fine {
+      color: var(--danger);
+    }
+
+    @media (max-width: 700px) {
+      .topnav { padding: 14px 16px; }
+      .page { padding: 24px 16px 40px; }
+      .header h2 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand">
+      <div class="brand-mark">UCP</div>
+      <div>
+        <h1>Library Portal</h1>
+        <p>Incoming book requests</p>
+      </div>
+    </div>
+    <a class="topnav-link" href="{% url back_url %}">← Back to dashboard</a>
+  </header>
+
+  <main class="page">
+    <div class="header">
+      <div>
+        <h2>Incoming book requests</h2>
+        <p>Approve &amp; issue books, decline requests, view history, and mark returns.</p>
+      </div>
+      <div class="count-chip">
+        <span>Pending requests</span>
+        <strong>{{ incoming_requests|length }}</strong>
+      </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="message {% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="panel" id="books-out" style="margin-bottom:22px;">
+      <div style="padding:16px 18px 8px;">
+        <h3 style="margin:0 0 4px;font-size:16px;font-weight:650;">Issued books (out now)</h3>
+        <p style="margin:0;color:var(--muted);font-size:13px;">Created when you click Approve &amp; issue book. Mark returned when the book comes back.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>User</th>
+              <th>Due</th>
+              <th>Status</th>
+              <th>Fine so far</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in incoming_requests %}
+              {% for ib in req.issuedbook_set.all %}
+                {% if ib.status == "issued" or ib.status == "overdue" %}
+                <tr
+                  class="issued-out-row"
+                  data-due="{{ ib.due_date|date:'c' }}"
+                  data-status="{{ ib.status }}"
+                  data-fine="{{ ib.fine_amount }}"
+                  data-role="{{ ib.user.role }}"
+                >
+                  <td>
+                    <strong>{{ ib.book.title }}</strong>
+                    <div class="meta">{{ ib.book.author }}</div>
+                  </td>
+                  <td>
+                    <strong>{{ ib.user.firstname }} {{ ib.user.lastname }}</strong>
+                    <div class="meta">{{ ib.user.role|title }}</div>
+                  </td>
+                  <td class="meta">{{ ib.due_date|default:"—" }}</td>
+                  <td class="status-cell">
+                    {% if ib.status == "overdue" %}
+                    <span class="badge badge-declined">Overdue</span>
+                    {% else %}
+                    <span class="badge badge-pending">Issued</span>
+                    {% endif %}
+                  </td>
+                  <td class="meta fine-so-far-cell">{{ ib.fine_amount }}</td>
+                  <td>
+                    <form method="post" action="{% url 'return_book' ib.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-return">Mark returned</button>
+                    </form>
+                  </td>
+                </tr>
+                {% endif %}
+              {% endfor %}
+            {% empty %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      {% if incoming_requests %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Requested by</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Admin action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in incoming_requests %}
+            <tr>
+              <td>
+                <strong>{{ req.book.title }}</strong>
+                <div class="meta">{{ req.book.author }} · ISBN {{ req.book.isbn }}</div>
+              </td>
+              <td>
+                <strong>{{ req.user.firstname }} {{ req.user.lastname }}</strong>
+                <div class="meta">{{ req.user.email }}</div>
+
+                <details class="history-details">
+                  <summary>View user history</summary>
+                  <div class="history-panel">
+                    <div class="history-stats">
+                      <div class="history-stat">
+                        <span>Total requests</span>
+                        <strong>{{ req.user.bookrequest_set.count }}</strong>
+                      </div>
+                      <div class="history-stat">
+                        <span>Books issued (all time)</span>
+                        <strong>{{ req.user.issuedbook_set.count }}</strong>
+                      </div>
+                    </div>
+
+                    <div class="meta" style="margin-bottom:8px;font-weight:650;color:var(--ink);">Request history</div>
+                    <div class="history-list">
+                      {% for r in req.user.bookrequest_set.all %}
+                      <div class="history-item">
+                        <strong>{{ r.book.title }}</strong>
+                        <div class="meta">
+                          Status:
+                          {% if r.request_status == "approved" %}
+                          <span class="badge badge-approved">Approved</span>
+                          {% elif r.request_status == "declined" or r.request_status == "decline" %}
+                          <span class="badge badge-declined">Declined</span>
+                          {% else %}
+                          <span class="badge badge-pending">Pending</span>
+                          {% endif %}
+                          {% if r.created_at %}<br>Requested: {{ r.created_at }}{% endif %}
+                        </div>
+                      </div>
+                      {% empty %}
+                      <div class="history-empty">No requests yet.</div>
+                      {% endfor %}
+                    </div>
+
+                    <div class="meta" style="margin:12px 0 8px;font-weight:650;color:var(--ink);">Issued / fine history</div>
+                    <div class="history-list">
+                      {% for ib in req.user.issuedbook_set.all %}
+                      <div class="history-item">
+                        <strong>{{ ib.book.title }}</strong>
+                        <div class="meta">
+                          Status:
+                          {% if ib.status == "returned" %}
+                          <span class="badge badge-approved">Returned</span>
+                          {% elif ib.status == "overdue" %}
+                          <span class="badge badge-declined">Overdue</span>
+                          {% else %}
+                          <span class="badge badge-pending">Issued</span>
+                          {% endif %}
+                          <br>Due: {{ ib.due_date|default:"—" }}
+                          <br>Returned: {{ ib.return_date|default:"Not returned" }}
+                          <br>Fine: {{ ib.fine_amount }} {% if ib.fine_paid %}(paid){% else %}(unpaid){% endif %}
+                        </div>
+                        {% if ib.status == "issued" or ib.status == "overdue" %}
+                        <form method="post" action="{% url 'return_book' ib.id %}">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-return">Mark returned</button>
+                        </form>
+                        {% endif %}
+                      </div>
+                      {% empty %}
+                      <div class="history-empty">No issued books yet.</div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </details>
+              </td>
+              <td>
+                <span class="badge role-badge">{{ req.user.role|title }}</span>
+              </td>
+              <td>
+                {% if req.request_status == "approved" %}
+                <span class="badge badge-approved">Approved &amp; issued</span>
+                {% for ib in req.issuedbook_set.all %}
+                <div class="meta" style="margin-top:6px;">
+                  Due: {{ ib.due_date|default:"—" }} · {{ ib.status|title }}
+                </div>
+                {% endfor %}
+                {% elif req.request_status == "declined" or req.request_status == "decline" %}
+                <span class="badge badge-declined">Declined</span>
+                {% else %}
+                <span class="badge badge-pending">Pending</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if req.request_status == "pending" %}
+                <div class="action-box">
+                  <form method="post" action="{% url 'approve_book_request' req.id %}">
+                    {% csrf_token %}
+                    <textarea
+                      name="request_admin_message"
+                      placeholder="Optional message — book will be issued on approve..."
+                      aria-label="Approval message"
+                    ></textarea>
+                    <div class="action-buttons">
+                      <button type="submit" class="btn btn-approve">Approve &amp; issue book</button>
+                    </div>
+                  </form>
+
+                  <form method="post" action="{% url 'decline_book_request' req.id %}">
+                    {% csrf_token %}
+                    <textarea
+                      name="request_admin_message"
+                      placeholder="Reason for declining..."
+                      aria-label="Decline message"
+                    ></textarea>
+                    <div class="action-buttons">
+                      <button type="submit" class="btn btn-decline">Decline</button>
+                    </div>
+                  </form>
+                </div>
+                {% else %}
+                <div class="meta">
+                  {% if req.request_status == "approved" %}
+                  {% for ib in req.issuedbook_set.all %}
+                    {% if ib.status == "issued" or ib.status == "overdue" %}
+                    <form method="post" action="{% url 'return_book' ib.id %}" style="margin-bottom:8px;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-return">Mark returned</button>
+                    </form>
+                    {% elif ib.status == "returned" %}
+                    <div class="meta">Returned · Fine: {{ ib.fine_amount }}</div>
+                    {% endif %}
+                  {% empty %}
+                  <div class="meta">Approved (no issue record found).</div>
+                  {% endfor %}
+                  {% endif %}
+                  {% if req.request_admin_message %}
+                  <div style="margin-top:6px;">{{ req.request_admin_message }}</div>
+                  {% endif %}
+                </div>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty">
+        <h3>No incoming requests</h3>
+        <p>When students or teachers request a book, it will appear here.</p>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    function minutesOverdue(dueIso) {
+      if (!dueIso) return 0;
+      var due = new Date(dueIso);
+      if (isNaN(due.getTime())) return 0;
+      var diff = Date.now() - due.getTime();
+      return diff > 0 ? Math.floor(diff / 60000) : 0;
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".issued-out-row").forEach(function (row) {
+        var due = row.getAttribute("data-due");
+        var status = row.getAttribute("data-status");
+        var role = row.getAttribute("data-role") || "";
+        var storedFine = parseInt(row.getAttribute("data-fine") || "0", 10) || 0;
+        var mins = minutesOverdue(due);
+        var overdue = status === "overdue" || mins > 0;
+
+        var statusCell = row.querySelector(".status-cell");
+        if (overdue && statusCell) {
+          statusCell.innerHTML = '<span class="badge badge-declined">Overdue</span>';
+        }
+
+        // Same rule as backend: student 500 per overdue minute; teacher 0
+        var liveFine = 0;
+        if (overdue && role === "student") {
+          liveFine = mins * 500;
+        }
+        var showFine = Math.max(storedFine, liveFine);
+
+        var fineCell = row.querySelector(".fine-so-far-cell");
+        if (!fineCell) return;
+
+        if (showFine > 0) {
+          fineCell.textContent = showFine + (liveFine > storedFine ? " (est.)" : "");
+          fineCell.classList.add("has-fine");
+        } else {
+          fineCell.textContent = "0";
+          fineCell.classList.remove("has-fine");
+        }
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

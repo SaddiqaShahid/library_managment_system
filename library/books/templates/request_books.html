@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Request Books | Library</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --ink: #1a202c;
+      --muted: #718096;
+      --line: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-deep: #3730a3;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 28px;
+      background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
+      color: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .topnav-link {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: background 0.15s ease;
+    }
+
+    .topnav-link:hover {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .header h2 {
+      margin: 0 0 4px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .count-chip {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 140px;
+    }
+
+    .count-chip span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .count-chip strong {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      color: var(--accent);
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .message.success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #a7f3d0;
+    }
+
+    .message.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .message.info {
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      border-color: #c7d2fe;
+    }
+
+    .status-notices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .status-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .status-notice.approved {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
+    }
+
+    .status-notice.declined {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+    }
+
+    .status-notice.pending {
+      background: var(--warn-soft);
+      border-color: #fde68a;
+    }
+
+    .status-notice-icon {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .status-notice.approved .status-notice-icon { color: var(--success); }
+    .status-notice.declined .status-notice-icon { color: var(--danger); }
+    .status-notice.pending .status-notice-icon { color: var(--warn); }
+
+    .status-notice-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .status-notice-body strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 650;
+      margin-bottom: 2px;
+    }
+
+    .status-notice.approved .status-notice-body strong { color: var(--success); }
+    .status-notice.declined .status-notice-body strong { color: var(--danger); }
+    .status-notice.pending .status-notice-body strong { color: #b45309; }
+
+    .status-notice-body p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .status-notice-body .admin-msg {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.65);
+      font-size: 12.5px;
+      color: var(--muted);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+
+    .status-notice-body .admin-msg span {
+      display: block;
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.2px;
+    }
+
+    .section-title p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .my-requests {
+      margin-bottom: 22px;
+    }
+
+    .badge-pending {
+      background: var(--warn-soft);
+      color: #b45309;
+    }
+
+    .badge-approved {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-declined {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .admin-note {
+      max-width: 280px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .admin-note.empty-note {
+      font-style: italic;
+    }
+
+    .btn-return {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-return:hover {
+      background: var(--accent-deep);
+    }
+
+    .fine-chip {
+      font-weight: 650;
+      color: var(--danger, #dc2626);
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar input {
+      flex: 1;
+      min-width: 200px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+
+    .search-bar input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-bar select {
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .search-bar select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-bar button,
+    .search-bar .clear-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .search-bar button {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .search-bar button:hover {
+      background: var(--accent-deep);
+    }
+
+    .search-bar .clear-link {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .search-bar .clear-link:hover {
+      background: #f8fafc;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 13.5px;
+      border-top: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 650;
+      background: #fafbfc;
+      border-top: 0;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    td strong {
+      font-weight: 650;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+    }
+
+    .badge-available {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-unavailable {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .qty {
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .btn-request {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-request:hover {
+      background: var(--accent-deep);
+    }
+
+    .btn-request:disabled {
+      background: #e2e8f0;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .hint {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--warn);
+    }
+
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .empty h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .empty p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .topnav { padding: 14px 16px; }
+      .page { padding: 24px 16px 40px; }
+      .header h2 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand">
+      <div class="brand-mark">UCP</div>
+      <div>
+        <h1>Library Portal</h1>
+        <p>Request books</p>
+      </div>
+    </div>
+    <a class="topnav-link" href="{% url back_url %}">← Back to dashboard</a>
+  </header>
+
+  <main class="page">
+    <div class="header">
+      <div>
+        <h2>Request a book</h2>
+        <p>Browse the catalog and send a request to the library admin.</p>
+      </div>
+      <div class="count-chip">
+        <span>{% if search or availability %}Matches{% else %}Total books{% endif %}</span>
+        <strong>{{ tb|length }}</strong>
+      </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="message {% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if my_requests %}
+    <div class="status-notices">
+      {% for req in my_requests %}
+        {% if req.request_status == "approved" or req.request_status == "declined" or req.request_status == "decline" %}
+        <div class="status-notice {% if req.request_status == 'approved' %}approved{% else %}declined{% endif %}">
+          <div class="status-notice-icon" aria-hidden="true">
+            {% if req.request_status == "approved" %}✓{% else %}✕{% endif %}
+          </div>
+          <div class="status-notice-body">
+            <strong>
+              {% if req.request_status == "approved" %}
+              Request approved
+              {% else %}
+              Request declined
+              {% endif %}
+            </strong>
+            <p>
+              Your request for <strong style="display:inline;font-weight:650;">{{ req.book.title }}</strong>
+              was
+              {% if req.request_status == "approved" %}approved{% else %}declined{% endif %}
+              by the library admin.
+            </p>
+            {% if req.request_admin_message %}
+            <div class="admin-msg">
+              <span>Admin message</span>
+              {{ req.request_admin_message }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <section class="my-requests">
+      <div class="section-title">
+        <h3>Your requests</h3>
+        <p>Status and admin replies for books you’ve requested</p>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th>Status</th>
+                <th>Admin message</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in my_requests %}
+              <tr>
+                <td>
+                  <strong>{{ req.book.title }}</strong>
+                  <div class="meta">{{ req.book.author }} · ISBN {{ req.book.isbn }}</div>
+                </td>
+                <td>
+                  {% if req.request_status == "approved" %}
+                  <span class="badge badge-approved">Approved</span>
+                  {% elif req.request_status == "declined" or req.request_status == "decline" %}
+                  <span class="badge badge-declined">Declined</span>
+                  {% else %}
+                  <span class="badge badge-pending">Pending</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if req.request_admin_message %}
+                  <div class="admin-note">{{ req.request_admin_message }}</div>
+                  {% else %}
+                  <div class="admin-note empty-note">
+                    {% if req.request_status == "pending" %}
+                    Waiting for admin review…
+                    {% else %}
+                    No message from admin
+                    {% endif %}
+                  </div>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <form class="search-bar" method="get" action="{% url 'request_book_catalog' %}">
+      <input
+        type="search"
+        name="search"
+        value="{{ search|default:'' }}"
+        placeholder="Search by title, author, ISBN..."
+        aria-label="Search books"
+      />
+      <select name="availability" aria-label="Filter by availability">
+        <option value="" {% if not availability %}selected{% endif %}>All availability</option>
+        <option value="available" {% if availability == "available" %}selected{% endif %}>Available</option>
+        <option value="unavailable" {% if availability == "unavailable" %}selected{% endif %}>Unavailable</option>
+      </select>
+      <button type="submit">Search</button>
+      {% if search or availability %}
+      <a class="clear-link" href="{% url 'request_book_catalog' %}">Clear</a>
+      {% endif %}
+    </form>
+
+    <section class="panel">
+      {% if tb %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Category</th>
+              <th>Language</th>
+              <th>Availability</th>
+              <th>ISBN</th>
+              <th>Qty</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for book in tb %}
+            <tr>
+              <td>
+                <strong>{{ book.title }}</strong>
+                <div class="meta">{{ book.publisher }} · {{ book.Edition }}</div>
+              </td>
+              <td>{{ book.author }}</td>
+              <td><span class="badge">{{ book.Category }}</span></td>
+              <td>{{ book.Language }}</td>
+              <td>
+                {% if book.availability %}
+                <span class="badge badge-available">Available</span>
+                {% else %}
+                <span class="badge badge-unavailable">Unavailable</span>
+                {% endif %}
+              </td>
+              <td class="meta">{{ book.isbn }}</td>
+              <td class="qty">{{ book.quantity }}</td>
+              <td>
+                <form method="post" action="{% url 'submit_book_request' book.id %}">
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    class="btn-request"
+                    {% if not book.availability %}disabled{% endif %}
+                  >
+                    Request book
+                  </button>
+                </form>
+                {% if not book.availability %}
+                <div class="hint">Not available right now</div>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty">
+        {% if search or availability %}
+        <h3>No matches</h3>
+        <p>No books found{% if search %} for “{{ search }}”{% endif %}{% if availability %} with the selected availability{% endif %}.</p>
+        {% else %}
+        <h3>No books to request</h3>
+        <p>The catalog is empty. Check back later.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

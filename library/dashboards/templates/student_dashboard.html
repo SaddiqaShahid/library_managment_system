@@ -194,6 +194,8 @@
 
       <nav class="nav">
         <a href="{% url 'book_catalog' %}">Book catalog</a>
+        <a href="{% url 'request_book_catalog' %}">Request books</a>
+        <a href="{% url 'return_books' %}">Return a book</a>
       </nav>
 
       <div class="user-chip">
@@ -208,6 +210,35 @@
     <main class="main">
       <div class="topbar">
         <h2>Student dashboard</h2>
+        <p>Request books and return issued copies from here.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Quick actions</h3>
+        </div>
+        <table>
+          <tbody>
+            <tr>
+              <td>
+                <strong>Return a book</strong>
+                <div class="meta">Open your issued books and mark them returned</div>
+              </td>
+              <td style="text-align:right;">
+                <a href="{% url 'return_books' %}" style="color:var(--accent);font-weight:600;text-decoration:none;">Go to return →</a>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>Request a book</strong>
+                <div class="meta">Browse the catalog and send a request</div>
+              </td>
+              <td style="text-align:right;">
+                <a href="{% url 'request_book_catalog' %}" style="color:var(--accent);font-weight:600;text-decoration:none;">Request books →</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </main>
   </div>

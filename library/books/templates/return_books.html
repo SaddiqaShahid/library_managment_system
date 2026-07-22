@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Return Books | Library</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --ink: #1a202c;
+      --muted: #718096;
+      --line: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-deep: #3730a3;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 28px;
+      background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
+      color: #fff;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 650; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #9ca3af; }
+
+    .topnav-link {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .page {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .header h2 {
+      margin: 0 0 4px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+
+    .header p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .count-chip {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 120px;
+    }
+
+    .count-chip span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .count-chip strong {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .messages { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .message.success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #a7f3d0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      overflow: hidden;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 13.5px;
+      border-top: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 650;
+      background: #fafbfc;
+      border-top: 0;
+    }
+
+    td strong {
+      font-weight: 650;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .meta { color: var(--muted); font-size: 12px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-pending { background: var(--warn-soft); color: var(--warn); }
+    .badge-declined { background: var(--danger-soft); color: var(--danger); }
+
+    .fine-cell { font-weight: 650; color: var(--danger); }
+    .fine-cell.zero { color: var(--muted); font-weight: 500; }
+
+    .btn-return {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-return:hover { background: var(--accent-deep); }
+
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .empty h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .empty p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .return-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .return-modal-backdrop.open { display: flex; }
+
+    .return-modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+      border: 1px solid #e2e8f0;
+    }
+
+    .return-modal h4 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #b91c1c;
+    }
+
+    .return-modal p {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .return-modal ul {
+      margin: 0 0 16px;
+      padding-left: 18px;
+      color: #475569;
+      font-size: 13.5px;
+    }
+
+    .return-modal li { margin-bottom: 6px; }
+
+    .return-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .return-modal-actions button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    @media (max-width: 700px) {
+      .topnav { padding: 14px 16px; }
+      .page { padding: 24px 16px 40px; }
+      .header h2 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand">
+      <div class="brand-mark">UCP</div>
+      <div>
+        <h1>Library Portal</h1>
+        <p>Return a book</p>
+      </div>
+    </div>
+    <a class="topnav-link" href="{% url back_url %}">← Back to dashboard</a>
+  </header>
+
+  <main class="page">
+    <div class="header">
+      <div>
+        <h2>Return a book</h2>
+        <p>Books currently allotted to you — issued date, due date, and fine.</p>
+      </div>
+      <div class="count-chip">
+        <span>Out now</span>
+        <strong id="out-count">0</strong>
+      </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="message {% if message.tags %}{{ message.tags }}{% else %}success{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="panel">
+      {% if my_requests %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Issued</th>
+              <th>Due</th>
+              <th>Status</th>
+              <th>Fine</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in my_requests %}
+              {% if forloop.first %}
+                {% for ib in req.user.issuedbook_set.all %}
+                  {% if ib.status == "issued" or ib.status == "overdue" %}
+                  <tr
+                    class="issued-row"
+                    data-title="{{ ib.book.title }}"
+                    data-due="{{ ib.due_date|date:'c' }}"
+                    data-status="{{ ib.status }}"
+                    data-fine="{{ ib.fine_amount }}"
+                    data-role="{{ req.user.role }}"
+                  >
+                    <td>
+                      <strong>{{ ib.book.title }}</strong>
+                      <div class="meta">{{ ib.book.author }}</div>
+                    </td>
+                    <td class="meta">{{ ib.issued_at|default:"—" }}</td>
+                    <td class="meta">{{ ib.due_date|default:"—" }}</td>
+                    <td class="status-cell">
+                      {% if ib.status == "overdue" %}
+                      <span class="badge badge-declined">Overdue</span>
+                      {% else %}
+                      <span class="badge badge-pending">Issued</span>
+                      {% endif %}
+                    </td>
+                    <td class="fine-cell {% if ib.fine_amount == 0 %}zero{% endif %}">{{ ib.fine_amount }}</td>
+                    <td>
+                      <form method="post" action="{% url 'return_book' ib.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-return">Return book</button>
+                      </form>
+                    </td>
+                  </tr>
+                  {% endif %}
+                {% empty %}
+                <tr>
+                  <td colspan="6">
+                    <div class="empty">
+                      <h3>No books issued yet</h3>
+                      <p>After admin approves &amp; issues a request, it will appear here.</p>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty">
+        <h3>No books to return</h3>
+        <p>Request a book first. After admin approves &amp; issues it, it will appear here.</p>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <div class="return-modal-backdrop" id="fine-popup" role="dialog" aria-modal="true">
+    <div class="return-modal">
+      <h4>Overdue / fine notice</h4>
+      <p>One or more of your books are past the due date.</p>
+      <ul id="fine-popup-list"></ul>
+      <p style="font-size:12.5px;color:#64748b;">
+        Students: fine is calculated on return (testing: 500 per overdue minute).
+      </p>
+      <div class="return-modal-actions">
+        <button type="button" id="fine-popup-close">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    function minutesOverdue(dueIso) {
+      if (!dueIso) return 0;
+      var due = new Date(dueIso);
+      if (isNaN(due.getTime())) return 0;
+      var diff = Date.now() - due.getTime();
+      return diff > 0 ? Math.floor(diff / 60000) : 0;
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var rows = document.querySelectorAll(".issued-row");
+      var countEl = document.getElementById("out-count");
+      if (countEl) countEl.textContent = String(rows.length);
+
+      var items = [];
+      rows.forEach(function (row) {
+        var due = row.getAttribute("data-due");
+        var title = row.getAttribute("data-title") || "Book";
+        var status = row.getAttribute("data-status");
+        var role = row.getAttribute("data-role") || "";
+        var storedFine = parseInt(row.getAttribute("data-fine") || "0", 10) || 0;
+        var mins = minutesOverdue(due);
+        if (status === "overdue" || mins > 0) {
+          var statusCell = row.querySelector(".status-cell");
+          if (statusCell) statusCell.innerHTML = '<span class="badge badge-declined">Overdue</span>';
+          var est = role === "student" ? mins * 500 : 0;
+          var showFine = Math.max(storedFine, est);
+          var fineCell = row.querySelector(".fine-cell");
+          if (fineCell && showFine > 0) {
+            fineCell.textContent = showFine + (est > storedFine ? " (est.)" : "");
+            fineCell.classList.remove("zero");
+          }
+          items.push(
+            "<li><strong>" + title + "</strong> — due date passed" +
+            (mins ? " (~" + mins + " min overdue)" : "") +
+            (showFine ? "; fine: <strong>" + showFine + "</strong>" : "") +
+            "</li>"
+          );
+        }
+      });
+
+      if (!items.length) return;
+      var list = document.getElementById("fine-popup-list");
+      var popup = document.getElementById("fine-popup");
+      list.innerHTML = items.join("");
+      popup.classList.add("open");
+      document.getElementById("fine-popup-close").onclick = function () {
+        popup.classList.remove("open");
+      };
+      popup.onclick = function (e) {
+        if (e.target === popup) popup.classList.remove("open");
+      };
+    });
+  })();
+  </script>
+</body>
+</html>
