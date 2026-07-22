@@ -1,0 +1,135 @@
+{# Issued books UI — included from incoming_book_requests when ?view=issued #}
+<main class="page">
+  <div class="header">
+    <div>
+      <h2>Issued books</h2>
+      <p>Books currently out — mark returned when they come back.</p>
+    </div>
+    <div class="header-actions">
+      <div class="count-chip">
+        <span>Out now</span>
+        <strong id="out-count">0</strong>
+      </div>
+      <button type="button" class="btn btn-secondary" id="open-issued-history">History</button>
+    </div>
+  </div>
+
+  {% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+    <div class="message {% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <section class="panel" id="books-out">
+    <div class="panel-head">
+      <h3>Currently issued</h3>
+      <span>Active loans only</span>
+    </div>
+
+    <div class="table-wrap" id="issued-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Book</th>
+            <th>Borrower</th>
+            <th>Due</th>
+            <th>Status</th>
+            <th>Fine so far</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in incoming_requests %}
+            {% for ib in req.issuedbook_set.all %}
+              {% if ib.status == "issued" or ib.status == "overdue" %}
+              <tr
+                class="issued-out-row"
+                data-due="{{ ib.due_date|date:'c' }}"
+                data-status="{{ ib.status }}"
+                data-fine="{{ ib.fine_amount }}"
+                data-role="{{ ib.user.role }}"
+              >
+                <td>
+                  <strong>{{ ib.book.title }}</strong>
+                  <div class="meta">{{ ib.book.author }}</div>
+                </td>
+                <td>
+                  <strong>{{ ib.user.firstname }} {{ ib.user.lastname }}</strong>
+                  <div class="meta">{{ ib.user.role|title }}</div>
+                </td>
+                <td class="meta">{{ ib.due_date|default:"—" }}</td>
+                <td class="status-cell">
+                  {% if ib.status == "overdue" %}
+                  <span class="badge badge-declined">Overdue</span>
+                  {% else %}
+                  <span class="badge badge-pending">Issued</span>
+                  {% endif %}
+                </td>
+                <td class="meta fine-so-far-cell">{{ ib.fine_amount }}</td>
+                <td>
+                  <form method="post" action="{% url 'return_book' ib.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-return">Mark returned</button>
+                  </form>
+                </td>
+              </tr>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty" id="issued-empty" hidden>
+      <h3>No books out</h3>
+      <p>When you approve a request, the issued copy will appear here.</p>
+    </div>
+  </section>
+</main>
+
+<div class="history-backdrop" id="issued-history-backdrop" aria-hidden="true"></div>
+<aside class="history-drawer" id="issued-history-drawer" aria-label="Issued books history" aria-hidden="true">
+  <div class="history-drawer-head">
+    <div>
+      <h3>Issue history</h3>
+      <p>Past loans, returns, and fines</p>
+    </div>
+    <button type="button" class="history-close" id="close-issued-history" aria-label="Close history">×</button>
+  </div>
+  <div class="history-drawer-body">
+    {% for req in incoming_requests %}
+      {% for ib in req.issuedbook_set.all %}
+      <div class="history-item issued-history-entry">
+        <div class="history-item-top">
+          <strong>{{ ib.book.title }}</strong>
+          {% if ib.status == "returned" %}
+          <span class="badge badge-approved">Returned</span>
+          {% elif ib.status == "overdue" %}
+          <span class="badge badge-declined">Overdue</span>
+          {% else %}
+          <span class="badge badge-pending">Issued</span>
+          {% endif %}
+        </div>
+        <div class="meta">
+          {{ ib.user.firstname }} {{ ib.user.lastname }}
+          · {{ ib.user.role|title }}
+          · {{ ib.user.email }}
+          <br>Author: {{ ib.book.author }}
+          {% if ib.issued_at %}<br>Issued: {{ ib.issued_at }}{% endif %}
+          <br>Due: {{ ib.due_date|default:"—" }}
+          <br>Returned: {{ ib.return_date|default:"Not returned" }}
+          <br>Fine: {{ ib.fine_amount }}
+          {% if ib.fine_amount %}
+            {% if ib.fine_paid %} (paid){% else %} (unpaid){% endif %}
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% endfor %}
+    <div class="history-empty" id="issued-history-empty" hidden>No issue history yet.</div>
+  </div>
+</aside>

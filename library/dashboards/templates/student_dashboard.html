@@ -1,109 +1,8 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Student Dashboard</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
+{% extends "portal_base.html" %}
 
-    :root {
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --ink: #1a202c;
-      --muted: #718096;
-      --line: #e2e8f0;
-      --accent: #4f46e5;
-      --accent-soft: #eef2ff;
-      --radius: 14px;
-      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-    }
+{% block title %}Student Dashboard{% endblock %}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 250px 1fr;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
-      color: #fff;
-      padding: 28px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 8px;
-    }
-
-    .brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--accent);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 650; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: #9ca3af; }
-
-    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-
-    .nav a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      color: #d1d5db;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .nav a.active { background: var(--accent); color: #fff; }
-
-    .user-chip {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-
-    .avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .user-chip strong { display: block; font-size: 13px; }
-    .user-chip span { font-size: 11px; color: #9ca3af; }
-
+{% block extra_css %}
     .main { padding: 28px 32px 40px; }
 
     .topbar { margin-bottom: 24px; }
@@ -115,101 +14,74 @@
     }
     .topbar p { margin: 0; color: var(--muted); font-size: 14px; }
 
-    .stat {
-      display: inline-block;
-      min-width: 220px;
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(226, 232, 240, 0.8);
-      margin-bottom: 20px;
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
 
-    .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
-    .stat-value { font-size: 32px; font-weight: 700; letter-spacing: -0.8px; color: var(--accent); }
-
-    .panel {
-      background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(226, 232, 240, 0.8);
-      overflow: hidden;
+    .action-card {
+      display: block;
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      padding: 22px 20px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .panel-head {
-      padding: 18px 20px 12px;
+    .action-card:hover {
+      border-color: #c7d2fe;
+      box-shadow: 0 12px 28px -8px rgba(79, 70, 229, 0.18);
     }
 
-    .panel-head h3 {
-      margin: 0;
+    .action-card strong {
+      display: block;
       font-size: 16px;
       font-weight: 650;
+      margin-bottom: 6px;
+      color: var(--ink);
     }
 
-    table { width: 100%; border-collapse: collapse; }
-
-    th, td {
-      text-align: left;
-      padding: 14px 20px;
+    .action-card p {
+      margin: 0 0 14px;
       font-size: 13.5px;
-      border-top: 1px solid var(--line);
+      color: var(--muted);
+      line-height: 1.45;
     }
 
-    th {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+    .action-card span {
+      font-size: 13px;
       font-weight: 600;
-      background: #fafbfc;
+      color: var(--accent);
     }
 
-    td .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
-
-    .empty {
-      padding: 28px 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    @media (max-width: 800px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { display: none; }
+    @media (max-width: 700px) {
       .main { padding: 20px 16px 32px; }
+      .action-grid { grid-template-columns: 1fr; }
     }
-  </style>
-</head>
-<body>
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">UCP</div>
-        <div>
-          <h1>Library Portal</h1>
-          <p>Student workspace</p>
-        </div>
-      </div>
+{% endblock %}
 
-      <nav class="nav">
-        <a href="{% url 'book_catalog' %}">Book catalog</a>
-      </nav>
-
-      <div class="user-chip">
-        <div class="avatar">ST</div>
-        <div>
-          <strong>Student</strong>
-          <span>@student.ucp.edu.pk</span>
-        </div>
-      </div>
-    </aside>
-
+{% block content %}
     <main class="main">
       <div class="topbar">
         <h2>Student dashboard</h2>
+        <p>Request books from the catalog, then return them when you’re done.</p>
+      </div>
+
+      <div class="action-grid">
+        <a class="action-card" href="{% url 'request_book_catalog' %}">
+          <strong>Request a book</strong>
+          <p>Browse available titles and send a request to the library.</p>
+          <span>Open catalog →</span>
+        </a>
+        <a class="action-card" href="{% url 'return_books' %}">
+          <strong>Return a book</strong>
+          <p>See books issued to you and mark them returned.</p>
+          <span>Go to returns →</span>
+        </a>
       </div>
     </main>
-  </div>
-</body>
-</html>
+{% endblock %}
