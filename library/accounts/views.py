@@ -76,14 +76,17 @@ def login(request):
 
         # role redirect by email type
         if email.endswith("@student.ucp.edu.pk"):
+            request.session["user_id"]=account.id
             request.session["role"] = "student" 
             return redirect("student_dashboard")
 
         if email.endswith("@teacher.ucp.edu.pk"):
+            request.session["user_id"]=account.id
             request.session["role"] = "teacher"  
             return redirect("teacher_dashboard")
 
         if email.endswith("@libraryadmin.ucp.edu.pk"):
+            request.session["user_id"]=account.id
             request.session["role"]="admin"
             return redirect("admin_dashboard")
 
