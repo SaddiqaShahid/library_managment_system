@@ -1,0 +1,654 @@
+{% extends "portal_base.html" %}
+
+{% block title %}{% if request.GET.view == "issued" %}Issued Books | Library{% else %}Incoming Requests | Library{% endif %}{% endblock %}
+
+{% block extra_css %}
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .header h2 {
+      margin: 0 0 4px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .count-chip {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-width: 110px;
+    }
+
+    .count-chip span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .count-chip strong {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover { background: #f8fafc; }
+
+    .btn-approve {
+      background: #059669;
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-approve:hover { background: #047857; }
+
+    .btn-decline {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+      width: 100%;
+    }
+
+    .btn-decline:hover { background: #fee2e2; }
+
+    .btn-return {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid #a7f3d0;
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .btn-return:hover { background: #d1fae5; }
+
+    .fine-so-far-cell.has-fine {
+      color: #dc2626;
+      font-weight: 650;
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .message.success {
+      background: #ecfdf5;
+      color: #059669;
+      border-color: #a7f3d0;
+    }
+
+    .message.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fafbfc;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .panel-head span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 650;
+      background: #fafbfc;
+      border-top: 0;
+    }
+
+    tbody tr:hover { background: #f8fafc; }
+
+    td strong {
+      font-weight: 650;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-pending {
+      background: #fffbeb;
+      color: #d97706;
+    }
+
+    .badge-approved {
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .badge-declined {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .role-badge {
+      background: var(--accent-soft);
+      color: #3730a3;
+    }
+
+    .action-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 220px;
+    }
+
+    .action-box textarea {
+      width: 100%;
+      min-height: 64px;
+      resize: vertical;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .action-box textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .action-buttons { margin-top: 6px; }
+
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .empty h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .empty p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* History drawer */
+    .history-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 60;
+    }
+
+    .history-backdrop.is-open { display: block; }
+
+    .history-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 70;
+      width: min(420px, 100%);
+      height: 100vh;
+      background: #fff;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.12);
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-drawer.is-open { transform: translateX(0); }
+
+    .history-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .history-drawer-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .history-drawer-head p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .history-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .history-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 28px;
+    }
+
+    .history-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .history-item:last-child { border-bottom: 0; }
+
+    .history-item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+
+    .history-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 32px 12px;
+    }
+
+    @media (max-width: 700px) {
+      .page { padding: 20px 14px 32px; }
+      .header h2 { font-size: 22px; }
+    }
+{% endblock %}
+
+{% block content %}
+  {% if request.GET.view == "issued" %}
+    {% include "issued_books.html" %}
+  {% else %}
+  <main class="page">
+    <div class="header">
+      <div>
+        <h2>Incoming requests</h2>
+        <p>Review pending book requests and approve or decline them.</p>
+      </div>
+      <div class="header-actions">
+        <div class="count-chip">
+          <span>Awaiting review</span>
+          <strong id="pending-count">0</strong>
+        </div>
+        <button type="button" class="btn btn-secondary" id="open-history">History</button>
+      </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="message {% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>Pending requests</h3>
+        <span>Approve issues the book automatically</span>
+      </div>
+
+      <div class="table-wrap" id="pending-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Requested by</th>
+              <th>Role</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in incoming_requests %}
+              {% if req.request_status == "pending" %}
+              <tr class="pending-row">
+                <td>
+                  <strong>{{ req.book.title }}</strong>
+                  <div class="meta">{{ req.book.author }} · ISBN {{ req.book.isbn }}</div>
+                </td>
+                <td>
+                  <strong>{{ req.user.firstname }} {{ req.user.lastname }}</strong>
+                  <div class="meta">{{ req.user.email }}</div>
+                </td>
+                <td>
+                  <span class="badge role-badge">{{ req.user.role|title }}</span>
+                </td>
+                <td>
+                  <div class="action-box">
+                    <form method="post" action="{% url 'approve_book_request' req.id %}">
+                      {% csrf_token %}
+                      <textarea
+                        name="request_admin_message"
+                        placeholder="Optional note to the requester…"
+                        aria-label="Approval message"
+                      ></textarea>
+                      <div class="action-buttons">
+                        <button type="submit" class="btn btn-approve">Approve &amp; issue</button>
+                      </div>
+                    </form>
+                    <form method="post" action="{% url 'decline_book_request' req.id %}">
+                      {% csrf_token %}
+                      <textarea
+                        name="request_admin_message"
+                        placeholder="Reason for declining…"
+                        aria-label="Decline message"
+                      ></textarea>
+                      <div class="action-buttons">
+                        <button type="submit" class="btn btn-decline">Decline</button>
+                      </div>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty" id="pending-empty" hidden>
+        <h3>No pending requests</h3>
+        <p>New requests from students and teachers will show up here.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="history-backdrop" id="history-backdrop" aria-hidden="true"></div>
+  <aside class="history-drawer" id="history-drawer" aria-label="Request history" aria-hidden="true">
+    <div class="history-drawer-head">
+      <div>
+        <h3>Request history</h3>
+        <p>Past approvals and declines</p>
+      </div>
+      <button type="button" class="history-close" id="close-history" aria-label="Close history">×</button>
+    </div>
+    <div class="history-drawer-body">
+      {% for req in incoming_requests %}
+        {% if req.request_status != "pending" %}
+        <div class="history-item history-entry">
+          <div class="history-item-top">
+            <strong>{{ req.book.title }}</strong>
+            {% if req.request_status == "approved" %}
+            <span class="badge badge-approved">Approved</span>
+            {% elif req.request_status == "declined" or req.request_status == "decline" %}
+            <span class="badge badge-declined">Declined</span>
+            {% else %}
+            <span class="badge badge-pending">{{ req.request_status|title }}</span>
+            {% endif %}
+          </div>
+          <div class="meta">
+            {{ req.user.firstname }} {{ req.user.lastname }}
+            · {{ req.user.role|title }}
+            {% if req.created_at %}<br>Requested {{ req.created_at }}{% endif %}
+            {% if req.request_admin_message %}<br>Note: {{ req.request_admin_message }}{% endif %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+      <div class="history-empty" id="history-empty" hidden>No past decisions yet.</div>
+    </div>
+  </aside>
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if request.GET.view == "issued" %}
+<script>
+  (function () {
+    function minutesOverdue(dueIso) {
+      if (!dueIso) return 0;
+      var due = new Date(dueIso);
+      if (isNaN(due.getTime())) return 0;
+      var diff = Date.now() - due.getTime();
+      return diff > 0 ? Math.floor(diff / 60000) : 0;
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var rows = document.querySelectorAll(".issued-out-row");
+      var countEl = document.getElementById("out-count");
+      var emptyEl = document.getElementById("issued-empty");
+      var wrap = document.getElementById("issued-table-wrap");
+
+      if (countEl) countEl.textContent = String(rows.length);
+      if (rows.length === 0) {
+        if (emptyEl) emptyEl.hidden = false;
+        if (wrap) wrap.hidden = true;
+      }
+
+      rows.forEach(function (row) {
+        var due = row.getAttribute("data-due");
+        var status = row.getAttribute("data-status");
+        var role = row.getAttribute("data-role") || "";
+        var storedFine = parseInt(row.getAttribute("data-fine") || "0", 10) || 0;
+        var mins = minutesOverdue(due);
+        var overdue = status === "overdue" || mins > 0;
+
+        var statusCell = row.querySelector(".status-cell");
+        if (overdue && statusCell) {
+          statusCell.innerHTML = '<span class="badge badge-declined">Overdue</span>';
+        }
+
+        var liveFine = 0;
+        if (overdue && role === "student") {
+          liveFine = mins * 500;
+        }
+        var showFine = Math.max(storedFine, liveFine);
+
+        var fineCell = row.querySelector(".fine-so-far-cell");
+        if (!fineCell) return;
+
+        if (showFine > 0) {
+          fineCell.textContent = showFine + (liveFine > storedFine ? " (est.)" : "");
+          fineCell.classList.add("has-fine");
+        } else {
+          fineCell.textContent = "0";
+          fineCell.classList.remove("has-fine");
+        }
+      });
+
+      var historyEntries = document.querySelectorAll(".issued-history-entry");
+      var historyEmpty = document.getElementById("issued-history-empty");
+      if (historyEmpty && historyEntries.length === 0) historyEmpty.hidden = false;
+
+      var drawer = document.getElementById("issued-history-drawer");
+      var backdrop = document.getElementById("issued-history-backdrop");
+      var openBtn = document.getElementById("open-issued-history");
+      var closeBtn = document.getElementById("close-issued-history");
+
+      function setHistoryOpen(open) {
+        if (!drawer || !backdrop) return;
+        drawer.classList.toggle("is-open", open);
+        backdrop.classList.toggle("is-open", open);
+        drawer.setAttribute("aria-hidden", open ? "false" : "true");
+        backdrop.setAttribute("aria-hidden", open ? "false" : "true");
+      }
+
+      if (openBtn) openBtn.addEventListener("click", function () { setHistoryOpen(true); });
+      if (closeBtn) closeBtn.addEventListener("click", function () { setHistoryOpen(false); });
+      if (backdrop) backdrop.addEventListener("click", function () { setHistoryOpen(false); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") setHistoryOpen(false);
+      });
+    });
+  })();
+</script>
+{% else %}
+<script>
+  (function () {
+    var pendingRows = document.querySelectorAll(".pending-row");
+    var countEl = document.getElementById("pending-count");
+    var emptyEl = document.getElementById("pending-empty");
+    var tableWrap = document.getElementById("pending-table-wrap");
+    if (countEl) countEl.textContent = String(pendingRows.length);
+    if (pendingRows.length === 0) {
+      if (emptyEl) emptyEl.hidden = false;
+      if (tableWrap) tableWrap.hidden = true;
+    }
+
+    var historyEntries = document.querySelectorAll(".history-entry");
+    var historyEmpty = document.getElementById("history-empty");
+    if (historyEmpty && historyEntries.length === 0) historyEmpty.hidden = false;
+
+    var drawer = document.getElementById("history-drawer");
+    var backdrop = document.getElementById("history-backdrop");
+    var openBtn = document.getElementById("open-history");
+    var closeBtn = document.getElementById("close-history");
+
+    function setHistoryOpen(open) {
+      drawer.classList.toggle("is-open", open);
+      backdrop.classList.toggle("is-open", open);
+      drawer.setAttribute("aria-hidden", open ? "false" : "true");
+      backdrop.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+
+    if (openBtn) openBtn.addEventListener("click", function () { setHistoryOpen(true); });
+    if (closeBtn) closeBtn.addEventListener("click", function () { setHistoryOpen(false); });
+    if (backdrop) backdrop.addEventListener("click", function () { setHistoryOpen(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setHistoryOpen(false);
+    });
+
+    // After mark-returned, backend lands here — send admin back to issued view
+    var msgs = document.querySelectorAll(".message.success");
+    for (var i = 0; i < msgs.length; i++) {
+      if (/returned/i.test(msgs[i].textContent || "")) {
+        window.location.replace("{% url 'incoming_requests' %}?view=issued");
+        return;
+      }
+    }
+  })();
+</script>
+{% endif %}
+{% endblock %}
