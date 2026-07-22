@@ -9,16 +9,7 @@ from django.utils import timezone
 
 def book_catalog(request):
     tb = book.objects.all()
-
-    role = request.session.get("role")
-    if role == "teacher":
-        back_url = "teacher_dashboard"
-    elif role == "admin":
-        back_url = "admin_dashboard"
-    else:
-        back_url = "student_dashboard"
-
-    return render(request, "book_catalog.html", {"tb": tb, "back_url": back_url})
+    return render(request, "book_catalog.html", {"tb": tb})
 
 
 
@@ -52,8 +43,7 @@ def book_create(request):
 
         
     tb=book.objects.all()
-    back_url = "admin_dashboard"     
-    return render(request, "manage_books.html", {"tb":tb , "back_url": back_url})
+    return render(request, "manage_books.html", {"tb":tb })
 
 
 
@@ -79,8 +69,7 @@ def book_edit(request, book_id):
         return redirect("book_create")
 
     tb = book.objects.all()
-    back_url = "admin_dashboard"
-    return render( request,"manage_books.html",{"tb": tb, "edit_book": edit_book, "back_url": back_url})
+    return render( request,"manage_books.html",{"tb": tb, "edit_book": edit_book})
 
 
 
@@ -133,18 +122,7 @@ def book_search(request):
     elif availability== "unavailable":
         books=books.filter(availability=False)
 
-
-
-    role = request.session.get("role")
-
-    if role == "teacher":
-        back_url = "teacher_dashboard"
-    elif role == "admin":
-        back_url = "admin_dashboard"
-    else:
-        back_url = "student_dashboard"
-
-    return render(request,"book_catalog.html",{"tb": books,"availability":availability, "search": search, "back_url": back_url})
+    return render(request,"book_catalog.html",{"tb": books,"availability":availability, "search": search})
 
 
 
@@ -187,25 +165,14 @@ def request_book_catalog(request):
     elif availability== "unavailable":
         books=books.filter(availability=False)
 
-
-
-    role = request.session.get("role")
-
-    if role == "teacher":
-        back_url = "teacher_dashboard"
-    else:
-        back_url = "student_dashboard"
-
-    return render(request,"request_books.html",{"tb": books,"availability":availability, "search": search, "back_url": back_url, "my_requests": my_requests})
+    return render(request,"request_books.html",{"tb": books,"availability":availability, "search": search, "my_requests": my_requests})
 
 
 def return_books_page(request):
     """Student / teacher return page — same data source as request catalog."""
     logged_in_user = user.objects.get(id=request.session["user_id"])
     my_requests = bookrequest.objects.filter(user=logged_in_user)
-    role = request.session.get("role")
-    back_url = "teacher_dashboard" if role == "teacher" else "student_dashboard"
-    return render(request, "return_books.html", {"my_requests": my_requests, "back_url": back_url})
+    return render(request, "return_books.html", {"my_requests": my_requests})
 
 
     
@@ -219,8 +186,6 @@ def submit_book_request(request, book_id):
 
     bookrequest.objects.create( book=selected_book , user=logged_in_user ,request_status="pending")
 
-    created_at=timezone.now()
-
     messages.success(request, f"Book: {selected_book.title} request sent!")
 
     return redirect("request_book_catalog")
@@ -233,9 +198,9 @@ def submit_book_request(request, book_id):
 def incoming_requests(request):
     
     requested_books = bookrequest.objects.all()
-    back_url = "admin_dashboard"
     if request.method == "GET":
-       return render(request,"incoming_book_requests.html",{"incoming_requests": requested_books, "back_url": back_url})
+       return render(request,"incoming_book_requests.html",{"incoming_requests": requested_books})
+
 
 
 
@@ -251,8 +216,7 @@ def approve_book_request(request,request_id):
 
         req.request_admin_message=request.POST.get("request_admin_message","")
         req.save()
-        messages.success(request, f'Book : {req.book.title} request is accepted !')
-
+  
 
         if req.user.role =="teacher":
             

@@ -21,7 +21,6 @@ from accounts.views import home
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='homepage'),
-    path('homepage/', home),
     path('', include("books.urls")),
     path('accounts/', include("accounts.urls")),
     path('dashboards/', include("dashboards.urls")),

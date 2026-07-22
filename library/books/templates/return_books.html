@@ -1,10 +1,9 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Return Books | Library</title>
-  <style>
+{% extends "portal_base.html" %}
+
+{% block title %}Return Books | Library{% endblock %}
+
+{% block extra_css %}
+
     *, *::before, *::after { box-sizing: border-box; }
 
     :root {
@@ -32,42 +31,6 @@
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--ink);
-    }
-
-    .topnav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 16px 28px;
-      background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
-      color: #fff;
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-
-    .brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--accent);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 650; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: #9ca3af; }
-
-    .topnav-link {
-      color: #e5e7eb;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 550;
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12);
     }
 
     .page {
@@ -287,23 +250,13 @@
     }
 
     @media (max-width: 700px) {
-      .topnav { padding: 14px 16px; }
       .page { padding: 24px 16px 40px; }
       .header h2 { font-size: 24px; }
     }
-  </style>
-</head>
-<body>
-  <header class="topnav">
-    <div class="brand">
-      <div class="brand-mark">UCP</div>
-      <div>
-        <h1>Library Portal</h1>
-        <p>Return a book</p>
-      </div>
-    </div>
-    <a class="topnav-link" href="{% url back_url %}">← Back to dashboard</a>
-  </header>
+  
+{% endblock %}
+
+{% block content %}
 
   <main class="page">
     <div class="header">
@@ -413,8 +366,10 @@
       </div>
     </div>
   </div>
+{% endblock %}
 
-  <script>
+{% block extra_js %}
+<script>
   (function () {
     function minutesOverdue(dueIso) {
       if (!dueIso) return 0;
@@ -470,5 +425,4 @@
     });
   })();
   </script>
-</body>
-</html>
+{% endblock %}

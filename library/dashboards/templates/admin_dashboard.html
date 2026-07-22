@@ -1,205 +1,87 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Admin Dashboard</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
+{% extends "portal_base.html" %}
 
-    :root {
-      --bg: #f4f6fa;
-      --ink: #1a202c;
-      --muted: #718096;
-      --accent: #4f46e5;
-      --accent-soft: #eef2ff;
-    }
+{% block title %}Admin Dashboard{% endblock %}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 250px 1fr;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      background: linear-gradient(180deg, #111827 0%, #312e81 160%);
-      color: #fff;
-      padding: 28px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 8px;
-    }
-
-    .brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--accent);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 650; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: #9ca3af; }
-
-    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-
-    .nav a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      color: #d1d5db;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .nav a:hover { background: rgba(255,255,255,0.06); color: #fff; }
-
-    .user-chip {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-
-    .avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .user-chip strong { display: block; font-size: 13px; }
-    .user-chip span { font-size: 11px; color: #9ca3af; }
-
+{% block extra_css %}
     .main { padding: 28px 32px 40px; }
 
+    .topbar { margin-bottom: 24px; }
     .topbar h2 {
       margin: 0 0 4px;
       font-size: 26px;
       font-weight: 700;
       letter-spacing: -0.6px;
     }
-
     .topbar p { margin: 0; color: var(--muted); font-size: 14px; }
 
-    .panel {
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .action-card {
+      display: block;
       background: #fff;
       border-radius: 14px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
-      border: 1px solid rgba(226,232,240,0.8);
-      overflow: hidden;
-      margin-top: 24px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      padding: 22px 20px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .panel-head { padding: 18px 20px 12px; }
-    .panel-head h3 { margin: 0; font-size: 16px; font-weight: 650; }
+    .action-card:hover {
+      border-color: #c7d2fe;
+      box-shadow: 0 12px 28px -8px rgba(79, 70, 229, 0.18);
+    }
 
-    table { width: 100%; border-collapse: collapse; }
-    th, td {
-      text-align: left;
-      padding: 14px 20px;
+    .action-card strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 650;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .action-card p {
+      margin: 0 0 14px;
       font-size: 13.5px;
-      border-top: 1px solid #e2e8f0;
+      color: var(--muted);
+      line-height: 1.45;
     }
-    td .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
 
-    @media (max-width: 800px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { display: none; }
+    .action-card span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    @media (max-width: 700px) {
       .main { padding: 20px 16px 32px; }
+      .action-grid { grid-template-columns: 1fr; }
     }
-  </style>
-</head>
-<body>
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">UCP</div>
-        <div>
-          <h1>Library Portal</h1>
-          <p>Admin console</p>
-        </div>
-      </div>
+{% endblock %}
 
-      <nav class="nav">
-        <a href="{% url 'book_catalog' %}">Book catalog</a>
-        <a href="{% url 'book_create' %}">Manage books</a>
-        <a href="{% url 'incoming_requests' %}">Approve &amp; issue books</a>
-        <a href="{% url 'incoming_requests' %}#books-out">Issued books / return</a>
-      </nav>
-
-      <div class="user-chip">
-        <div class="avatar">AD</div>
-        <div>
-          <strong>Library Admin</strong>
-          <span>@libraryadmin.ucp.edu.pk</span>
-        </div>
-      </div>
-    </aside>
-
+{% block content %}
     <main class="main">
       <div class="topbar">
         <h2>Admin dashboard</h2>
         <p>Approve &amp; issue books, then mark them returned when due.</p>
       </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <h3>Quick actions</h3>
-        </div>
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <strong>Approve &amp; issue books</strong>
-                <div class="meta">Review pending requests — approve issues the book automatically</div>
-              </td>
-              <td style="text-align:right;">
-                <a href="{% url 'incoming_requests' %}" style="color:var(--accent);font-weight:600;text-decoration:none;">Open →</a>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <strong>Issued books / return</strong>
-                <div class="meta">See books currently out and mark them returned</div>
-              </td>
-              <td style="text-align:right;">
-                <a href="{% url 'incoming_requests' %}#books-out" style="color:var(--accent);font-weight:600;text-decoration:none;">Open →</a>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="action-grid">
+        <a class="action-card" href="{% url 'incoming_requests' %}">
+          <strong>Incoming requests</strong>
+          <p>Review pending requests — approve issues the book automatically.</p>
+          <span>Open →</span>
+        </a>
+        <a class="action-card" href="{% url 'incoming_requests' %}?view=issued">
+          <strong>Issued books</strong>
+          <p>See books currently out and mark them returned.</p>
+          <span>Open →</span>
+        </a>
       </div>
     </main>
-  </div>
-</body>
-</html>
+{% endblock %}
