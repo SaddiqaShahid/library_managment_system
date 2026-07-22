@@ -5,15 +5,11 @@ from .models import bookrequest
 from django.contrib import messages
 from accounts.models import user 
 from django.utils import timezone
-
-
-def book_catalog(request):
-    tb = book.objects.all()
-    return render(request, "book_catalog.html", {"tb": tb})
+from library.decorator import role_required
 
 
 
-
+@role_required(["admin"])
 def book_create(request):
     if request.method == "POST":
 
@@ -50,7 +46,7 @@ def book_create(request):
 
 
 
-
+@role_required(['admin'])
 def book_edit(request, book_id):
     edit_book = book.objects.get(id=book_id)
 
@@ -75,7 +71,7 @@ def book_edit(request, book_id):
 
 
             
-
+@role_required(['admin'])
 def book_delete(request,book_id):
     selected_book = book.objects.get(id=book_id)
     
@@ -86,7 +82,7 @@ def book_delete(request,book_id):
 
        
 
-
+@role_required(['admin','student','teacher'])
 def book_availability(request, book_id):
 
     selected_book = book.objects.get(id=book_id)
@@ -104,7 +100,7 @@ def book_availability(request, book_id):
 
 
 
-
+@role_required(['admin','student','teacher'])
 def book_search(request):
     search = request.GET.get("search", "").strip()
     availability=request.GET.get("availability","")
@@ -144,7 +140,7 @@ def book_search(request):
 
 
 
-
+@role_required(['student','teacher'])
 def request_book_catalog(request):
     search = request.GET.get("search", "").strip()
     availability=request.GET.get("availability","")
@@ -168,8 +164,9 @@ def request_book_catalog(request):
     return render(request,"request_books.html",{"tb": books,"availability":availability, "search": search, "my_requests": my_requests})
 
 
+@role_required(['student','teacher'])
 def return_books_page(request):
-    """Student / teacher return page — same data source as request catalog."""
+ 
     logged_in_user = user.objects.get(id=request.session["user_id"])
     my_requests = bookrequest.objects.filter(user=logged_in_user)
     return render(request, "return_books.html", {"my_requests": my_requests})
@@ -178,7 +175,7 @@ def return_books_page(request):
     
 
 
-
+@role_required(['student','teacher'])
 def submit_book_request(request, book_id):
 
     selected_book = book.objects.get(id=book_id)
@@ -194,7 +191,7 @@ def submit_book_request(request, book_id):
 
 
 
-
+@role_required(['admin'])
 def incoming_requests(request):
     
     requested_books = bookrequest.objects.all()
@@ -203,7 +200,7 @@ def incoming_requests(request):
 
 
 
-
+@role_required(['admin'])
 def approve_book_request(request,request_id):
 
 
@@ -252,7 +249,7 @@ def approve_book_request(request,request_id):
 
 
         
-
+@role_required(['admin'])
 def decline_book_request(request,request_id):
 
     if request.method == "POST":
@@ -306,7 +303,7 @@ def fine_calculation(ib): # ib= issued book
     
 
 
-
+@role_required(['admin','student','teacher'])
 def return_book(request,issuedbook_id):
 
     if request.method == "POST":

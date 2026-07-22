@@ -78,16 +78,22 @@ def login(request):
         if email.endswith("@student.ucp.edu.pk"):
             request.session["user_id"]=account.id
             request.session["role"] = "student" 
+            request.session["first_name"] = account.firstname
+            request.session["last_name"] = account.lastname
             return redirect("student_dashboard")
 
         if email.endswith("@teacher.ucp.edu.pk"):
             request.session["user_id"]=account.id
             request.session["role"] = "teacher"  
+            request.session["first_name"] = account.firstname
+            request.session["last_name"] = account.lastname
             return redirect("teacher_dashboard")
 
         if email.endswith("@libraryadmin.ucp.edu.pk"):
             request.session["user_id"]=account.id
             request.session["role"]="admin"
+            request.session["first_name"] = account.firstname
+            request.session["last_name"] = account.lastname
             return redirect("admin_dashboard")
 
         return redirect("login")
